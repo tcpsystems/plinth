@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Gate for the keel module: formatting, vet, race tests, lint, dependency
-# budget. The runnable leader example is the documented Example in
-# keel/leader/example_test.go, so `go test` covers it.
+# budget, followed by vet and race tests for the telemetry module. The runnable
+# leader example is the documented Example in keel/leader/example_test.go, so
+# `go test` covers it.
 #
 # The keel service may depend on PostgreSQL drivers, River for its job queue and
 # their small support modules; everything else in this repo stays standard library only, which the
@@ -11,6 +12,10 @@ cd "$(dirname "$0")/.."
 
 bad=$(gofmt -l .)
 if [ -n "$bad" ]; then echo "gofmt needed:"; echo "$bad"; exit 1; fi
+
+# keel is a nested module, which `./...` at the repository root leaves out, so
+# every step down to the telemetry one runs inside it.
+cd keel
 go vet ./...
 # Tests against a real PostgreSQL run when KEEL_TEST_DSN is set; without it
 # they skip. Use tools/testdb.sh go to provide one.
@@ -40,6 +45,13 @@ EOF
 )
 used=$(go list -deps -test -f '{{with .Module}}{{.Path}}{{end}}' ./... |
     sort -u | grep -vx 'github.com/tcpsystems/plinth/keel')
+# keel always depends on pgx: without it, go list did not look at keel and the
+# budget below would pass without checking anything.
+if ! grep -qxF 'github.com/jackc/pgx/v5' <<<"$used"; then
+    echo "keel dependency budget did not see github.com/jackc/pgx/v5; modules listed:"
+    echo "$used"
+    exit 1
+fi
 extra=$(while read -r mod; do
     grep -qxF -- "$mod" <<<"$allowed" || echo "$mod"
 done <<<"$used")
@@ -94,4 +106,12 @@ if command -v golangci-lint >/dev/null; then
     fi
     echo "lint passed"
 fi
+
+# telemetry is the other nested module. Its tests build against the root module
+# version that telemetry/go.mod requires.
+(
+    cd ../telemetry
+    go vet ./...
+    go test -race -count=1 ./...
+)
 echo "gate ok"

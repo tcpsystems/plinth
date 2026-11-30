@@ -2,6 +2,7 @@ package events
 
 import (
 	"context"
+	"database/sql/driver"
 	"errors"
 	"math/rand"
 	"reflect"
@@ -9,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"database/sql/driver"
 	"github.com/tcpsystems/plinth/keel/internal/fakesql"
 )
 
@@ -129,6 +129,9 @@ func TestBusCoalesces(t *testing.T) {
 		}(i)
 	}
 	wg.Wait()
+	// Publish returns once its events are committed; the flusher announces
+	// afterwards. Close waits for the flusher, so the notices are complete.
+	b.Close()
 	if got := len(pg.committed()); got != 20 {
 		t.Fatalf("committed %d events, want 20", got)
 	}

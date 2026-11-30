@@ -26,3 +26,5 @@ jobs:
           cache: true
       - name: gate
         run: bash tools/gate.sh
+      - name: keel and telemetry gate
+        run: bash tools/keel-gate.sh

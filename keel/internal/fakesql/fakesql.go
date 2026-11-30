@@ -29,15 +29,15 @@ func Register(name string, h Handler) { sql.Register(name, driverAdaptor{h}) }
 
 type driverAdaptor struct{ h Handler }
 
-func (d driverAdaptor) Open(string) (driver.Conn, error)             { return conn{d.h}, nil }
-func (d driverAdaptor) Connect(context.Context) (driver.Conn, error) { return conn{d.h}, nil }
+func (d driverAdaptor) Open(string) (driver.Conn, error)             { return conn(d), nil }
+func (d driverAdaptor) Connect(context.Context) (driver.Conn, error) { return conn(d), nil }
 func (d driverAdaptor) Driver() driver.Driver                        { return d }
 
 func (d driverAdaptor) OpenConnector(string) (driver.Connector, error) { return d, nil }
 
 type connector struct{ h Handler }
 
-func (c connector) Connect(context.Context) (driver.Conn, error) { return conn{c.h}, nil }
+func (c connector) Connect(context.Context) (driver.Conn, error) { return conn(c), nil }
 func (c connector) Driver() driver.Driver                        { return nil }
 
 type conn struct{ h Handler }
@@ -48,7 +48,7 @@ func (c conn) Begin() (driver.Tx, error) {
 	if _, _, _, err := c.h("BEGIN", nil); err != nil {
 		return nil, err
 	}
-	return tx{c.h}, nil
+	return tx(c), nil
 }
 
 type tx struct{ h Handler }
