@@ -184,17 +184,18 @@ logs. See the [runnable example](examples/telemetry) and
 ## Testing and quality
 
 ```bash
-tools/gate.sh        # root module
-bash tools/keel-gate.sh  # whole repository: root, keel, and the keel dependency budget
+tools/gate.sh            # root module
+bash tools/keel-gate.sh  # keel and telemetry modules
 ```
 
 The root gate checks formatting, `go vet`, race-enabled tests, JSON engine
 coverage, the absence of module requirements, and the `examples/hello` size
-limit. The keel gate runs from the repository root (its `go vet` and `go test` cover
-the root module too) and checks formatting, `go vet`, race-enabled tests, the
-keel dependency budget, and lint. Tests that need PostgreSQL skip unless
-`KEEL_TEST_DSN` is set; `tools/testdb.sh` starts a throwaway database for
-them.
+limit. The keel gate checks formatting across the repository, then runs inside
+`keel/` for `go vet`, race-enabled tests, the keel dependency budget, and lint.
+The same script runs `go vet` and race-enabled tests inside `telemetry/`, which
+build against the root module version that `telemetry/go.mod` requires. Tests
+that need PostgreSQL skip unless `KEEL_TEST_DSN` is set; `tools/testdb.sh`
+starts a throwaway database for them.
 
 The `jobs` package keeps its PostgreSQL behavioural tests in a nested module
 (`jobs/pgtest`) so the root module stays standard-library-only. Run them with:

@@ -49,8 +49,7 @@ modules `keel` and `telemetry`, and database tests live in `jobs/pgtest`.
 ## Commands
 
     tools/gate.sh                 # root module gate
-    bash tools/keel-gate.sh       # keel module gate, from the repository root
-    cd telemetry && go vet ./... && go test -race -count=1 ./...
+    bash tools/keel-gate.sh       # keel and telemetry module gate
     tools/testdb.sh <command>     # throwaway PostgreSQL for database tests
     go test -race -count=1 ./...  # what the gate runs for the root module
 

@@ -20,10 +20,9 @@ licensed under the [MIT license](LICENSE).
 - The root module keeps no requirements: standard library only, and
   `database/sql` with a driver injected by the caller. New third-party code
   goes in a separate module: `keel/` for database integrations and `telemetry/`
-  for OpenTelemetry. The keel dependency budget is enforced by
-  `tools/keel-gate.sh`. Check telemetry with `cd telemetry && go vet ./... &&
-  go test -race -count=1 ./...`. The PostgreSQL behavioural tests of `jobs`
-  live in the nested module `jobs/pgtest` for the same reason.
+  for OpenTelemetry. `tools/keel-gate.sh` enforces the keel dependency budget
+  and also vets and tests `telemetry/`. The PostgreSQL behavioural tests of
+  `jobs` live in the nested module `jobs/pgtest` for the same reason.
 - Name a package after what it provides; never `util`, `common` or `helpers`.
 - Add or update doc comments for public API changes, and a package comment on
   the package's main file so pkg.go.dev shows an overview. Mark deprecated
@@ -67,15 +66,16 @@ Run the gate before opening the pull request:
 
 ```bash
 tools/gate.sh            # root module
-bash tools/keel-gate.sh  # keel module, from the repository root
+bash tools/keel-gate.sh  # keel and telemetry modules
 ```
 
 The root gate checks formatting, `go vet`, race-enabled tests, JSON engine
 coverage, the standard-library-only constraint, and the `examples/hello` size
-limit. The keel gate checks formatting, `go vet`, race-enabled tests, the keel
-dependency budget, and lint. Tests that need PostgreSQL skip unless
-`KEEL_TEST_DSN` is set; `tools/testdb.sh` starts a throwaway database for
-them. If the gate fails, fix the cause and run it again.
+limit. The keel gate checks formatting, then runs `go vet`, race-enabled tests,
+the keel dependency budget, and lint inside `keel/`; the same script runs
+`go vet` and race-enabled tests inside `telemetry/`. Tests that need PostgreSQL
+skip unless `KEEL_TEST_DSN` is set; `tools/testdb.sh` starts a throwaway
+database for them. If the gate fails, fix the cause and run it again.
 
 ## Commits
 
