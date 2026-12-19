@@ -1,3 +1,16 @@
+# FROZEN — moved to tcpsystems/kernel
+
+This repository is frozen. Development continues in **tcpsystems/kernel**:
+the toolkit lives in `components/`, one directory per package (for example
+`components/problem`, `components/keel/queue`, `components/telemetry`), and
+kernel code imports it as `github.com/tcpsystems/kernel/components/...`.
+The `v0.3.0` tag stays published for external consumers. Open no new PRs
+here.
+
+Historical note below.
+
+---
+
 # plinth
 
 plinth is a small Go toolkit for HTTP services. It provides the building
